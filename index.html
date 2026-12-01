@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desafio de Natal 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F1EC; --surface:#FFFFFF; --ink:#1E2A24; --muted:#66716B; --line:#DDD9D0; --field:#F7F6F2;
+  --red:#C62E3A; --pine:#1F6B47; --gold:#D9A12B; --good:#1F7A4D; --bad:#C62E3A; --miss:#F1D5D6; --future:#ECEAE4;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101A15; --surface:#18251E; --ink:#ECF1ED; --muted:#9BAAA1; --line:#2B3A31; --field:#1F2E26;
+    --red:#E25563; --pine:#2E8B5E; --gold:#E6B547; --good:#4CC489; --bad:#F06B76; --miss:#4A2A2E; --future:#24342B;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.01em}
+h1{font-size:2rem;line-height:1.1;margin:0 0 4px;font-weight:800}
+h1 .tree{color:var(--pine);white-space:nowrap}
+h2{font-size:1.4rem;margin:0 0 12px;font-weight:700}
+.sub{color:var(--muted);margin:0}
+.notice{margin:14px 0 0;padding:10px 12px;border-left:4px solid var(--gold);background:var(--surface);font-size:.95rem}
+.notice:empty{display:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sync{font-size:.85rem;color:var(--muted);white-space:nowrap}
+
+/* Hero: o km do dia */
+.hero{margin:20px 0 8px;background:var(--pine);color:#fff;border-radius:12px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;
+  background:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 36px)}
+.hero .lbl{font-size:.95rem;opacity:.85;margin-top:4px}
+.hero .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hero .big .num{font-size:4.4rem;line-height:1;font-weight:800}
+.hero .big .unit{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:1.8rem;font-weight:700}
+.hero .who{margin:8px 0 0;font-size:.95rem;opacity:.92}
+.pace{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.pace div{background:var(--surface);border-radius:8px;padding:10px 12px}
+.pace .num{display:block;font-size:1.7rem;font-weight:700;line-height:1.1}
+.pace small{color:var(--muted);font-size:.85rem}
+.status{margin:12px 0 0;font-weight:600;color:var(--muted)}
+.group{margin-top:12px}
+.group .total{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.group .total .num{font-size:2.6rem;line-height:1;font-weight:800}
+.group .total .of{color:var(--muted)}
+.gbar{position:relative;height:22px;background:var(--future);border-radius:6px;overflow:hidden;display:flex;margin:10px 0 6px}
+.gbar .seg{height:100%;transition:width .5s ease}
+.gbar .tick{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
+.gnote{font-size:.85rem;color:var(--muted);margin:0}
+.goals{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.goals li{background:var(--field);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.goals b{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:1.15rem}
+.pbar{height:7px;border-radius:4px;background:var(--future);margin-top:5px;overflow:hidden;max-width:360px}
+.pbar i{display:block;height:100%;border-radius:4px}
+.chips .meta{font-size:.85rem;padding:2px 8px;color:var(--pine);font-weight:600}
+
+section{background:var(--surface);border-radius:10px;padding:18px 16px;margin-top:16px}
+label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.form{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:10px;align-items:end}
+.form .full{grid-column:1/-1}
+.hint{grid-column:1/-1;margin:0;font-size:.9rem;color:var(--muted)}
+button{font:600 1rem "Barlow",system-ui,sans-serif;border:0;border-radius:6px;padding:11px 16px;cursor:pointer;background:var(--pine);color:#fff}
+button.primary{background:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;color:var(--muted);padding:6px 8px;font-size:.9rem}
+.ghost:hover{color:var(--bad)}
+.msg{min-height:1.4em;margin:8px 0 0;font-size:.92rem;color:var(--good)}
+.msg.err{color:var(--bad)}
+
+/* Calendário */
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.cal button{display:flex;flex-direction:column;align-items:flex-start;gap:0;background:var(--field);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:8px 9px;text-align:left;font-weight:400;min-height:78px}
+.cal .d{font-size:.8rem;color:var(--muted)}
+.cal .k{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;font-size:1.55rem;line-height:1.05;white-space:nowrap}
+.cal .c{font-size:.78rem;color:var(--muted);margin-top:auto}
+.cal .past{opacity:.78}
+.cal .today{background:var(--red);border-color:var(--red);color:#fff;opacity:1}
+.cal .today .d,.cal .today .c{color:#fff;opacity:.9}
+.cal .full .c{color:var(--good);font-weight:600}
+.cal .today.full .c{color:#fff}
+
+/* Ranking */
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rank li:first-child{border-top:0}
+.pos{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;font-size:1.3rem;color:var(--muted);text-align:center}
+.who-r{min-width:0}
+.who-r strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:6px;max-width:360px}
+.strip i{display:block;height:12px;border-radius:2px;background:var(--future)}
+.strip i.miss{background:var(--miss)}
+.strip i.now{outline:2px solid var(--gold);outline-offset:-2px}
+.kms{text-align:right;font-family:"Barlow Condensed",system-ui,sans-serif;font-size:1.35rem;font-weight:700;line-height:1.1}
+.kms small{display:block;font:400 .8rem "Barlow",system-ui,sans-serif;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:5px;background:var(--c)}
+
+.hist{list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto}
+.hist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.hist .d{color:var(--muted);font-size:.9rem;width:52px;flex:none}
+.hist .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .k{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;font-size:1.15rem}
+.hist .ok{color:var(--good);font-size:.85rem;flex:none}
+.empty{color:var(--muted);margin:0}
+
+.people{display:flex;gap:10px}
+.people input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;list-style:none;padding:0}
+.chips li{display:flex;align-items:center;background:var(--field);border-radius:20px;padding:4px 4px 4px 12px}
+.chips button{background:transparent;color:var(--muted);padding:2px 9px;font-size:1.05rem;line-height:1}
+.chips button:hover{color:var(--bad)}
+
+@media (max-width:560px){
+  .hero .big .num{font-size:3.6rem}
+  .form{grid-template-columns:1fr 1fr}
+  .form .who-f{grid-column:1/-1}
+  .pace .num{font-size:1.4rem}
+  .cal{grid-template-columns:repeat(4,1fr)}
+  .cal .k{font-size:1.4rem}
+  .strip{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top"><h1>Desafio de&nbsp;Natal&nbsp;<span class="tree" aria-hidden="true">🎄</span></h1><span class="sync" id="sync"></span></div>
+    <p class="sub">De 1º a 24 de dezembro, cada dia tem sua distância. O calendário completo soma 90 km, a meta padrão de cada participante.</p>
+    <p class="notice" id="notice">Carregando registros…</p>
+  </header>
+
+  <div class="hero">
+    <div class="lbl" id="hLbl">Hoje</div>
+    <div class="big"><span class="num" id="hKm">–</span><span class="unit" id="hUnit">km</span></div>
+    <p class="who" id="hWho"></p>
+  </div>
+  <div class="pace">
+    <div><span class="num" id="days">24</span><small>dias restantes</small></div>
+    <div><span class="num" id="left">90</span><small>km do calendário pela frente</small></div>
+    <div><span class="num" id="next">–</span><small id="nextLbl">amanhã</small></div>
+  </div>
+  <p class="status" id="status"></p>
+
+  <section class="group">
+    <h2>Metas</h2>
+    <div class="total"><span class="num" id="gSum">0</span><span class="of" id="gOf">de 0 km · meta do grupo</span></div>
+    <div class="gbar" id="gBar" role="img" aria-label="Progresso do grupo"></div>
+    <p class="gnote" id="gNote"></p>
+    <ul class="goals" id="goals"></ul>
+  </section>
+
+  <section>
+    <h2>Registrar corrida</h2>
+    <div class="form">
+      <div class="who-f"><label for="fPerson">Quem correu</label><select id="fPerson"></select></div>
+      <div><label for="fDate">Data</label><input type="date" id="fDate" min="2026-12-01" max="2026-12-24"></div>
+      <div><label for="fKm">Km</label><input id="fKm" inputmode="decimal" placeholder="5,2" autocomplete="off"></div>
+      <p class="hint" id="fHint"></p>
+      <div class="full"><button class="primary" id="fSave" style="width:100%">Registrar corrida</button></div>
+    </div>
+    <p class="msg" id="fMsg" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Calendário</h2>
+    <div class="cal" id="cal"></div>
+    <p class="sub" style="font-size:.85rem;margin-top:10px">Embaixo de cada dia: quantos participantes cumpriram a distância. Toque num dia para registrar nele.</p>
+  </section>
+
+  <section>
+    <h2>Ranking</h2>
+    <ul class="rank" id="rank"></ul>
+    <div class="legend">
+      <span style="--c:var(--pine)">Dia cumprido (na cor da pessoa)</span>
+      <span style="--c:var(--miss)">Dia que passou sem cumprir</span>
+      <span style="--c:var(--future)">Ainda vai chegar</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Histórico</h2>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <section id="acesso">
+    <h2>Acesso para registrar</h2>
+    <div id="semChave">
+      <p class="sub" style="margin-bottom:10px">Cole a chave de acesso que o organizador enviou no grupo. Ela fica guardada só neste aparelho.</p>
+      <div class="people"><input id="tok" type="password" placeholder="github_pat_…" autocomplete="off"><button id="tokOk">Salvar chave</button></div>
+    </div>
+    <div id="comChave" hidden class="people" style="align-items:center;justify-content:space-between">
+      <span>Este aparelho pode registrar corridas.</span><button class="ghost" id="tokSair">Esquecer chave</button>
+    </div>
+    <p class="msg" id="tMsg" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Participantes</h2>
+    <div class="people">
+      <input id="pName" placeholder="Nome da pessoa" maxlength="40" autocomplete="off">
+      <button id="pAdd">Adicionar</button>
+    </div>
+    <ul class="chips" id="chips"></ul>
+    <p class="msg" id="pMsg" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Baixar dados</h2>
+    <p class="sub" style="margin-bottom:10px">Planilha com os lançamentos do Desafio de Natal, para abrir no Excel.</p>
+    <button id="csv">Baixar planilha (CSV)</button>
+  </section>
+</div>
+
+<script>
+/* ===== CONFIGURAÇÃO (só precisa mexer se a página NÃO estiver em usuario.github.io/repositorio) ===== */
+const CONFIG = { owner: "", repo: "", branch: "main", arquivo: "dados.json" };
+/* =================================================================================================== */
+
+if (location.hostname.endsWith(".github.io")) {
+  CONFIG.owner = CONFIG.owner || location.hostname.split(".")[0];
+  CONFIG.repo = CONFIG.repo || location.pathname.split("/")[1] || location.hostname;
+}
+/* Calendário do desafio: dia de dezembro -> km */
+const TARGET = [0, 1,5,2,3,6,1,4,2,7,3,1,5, 2,8,3,4,1,6,2,10,3,5,1,5];
+const START = "2026-12-01", END = "2026-12-24", NDAYS = 24;
+const TOTAL = TARGET.reduce((a, b) => a + b, 0); // 90
+const TOL = 0.01; // folga de arredondamento do GPS
+const COLORS = ["#2F6FDE","#E0A100","#1E9E6A","#D9485F","#7A4FD0","#0F9BB5","#E46F1B","#8A9AAB","#B0388C","#4C8B2B","#3D5AFE","#A1662F"];
+const API = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${CONFIG.arquivo}`;
+const configured = !!(CONFIG.owner && CONFIG.repo);
+let dados = {pessoas: [], corridas: []}, people = [], entries = [], busy = false;
+
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 1) => n.toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const fkm = n => Number.isInteger(n) ? String(n) : fmt(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const token = () => store.get("gh_token500") || "";
+const novoId = () => Math.random().toString(36).slice(2, 10);
+
+function localISO(d = new Date()) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function clampDate(s) { return s < START ? START : s > END ? END : s; }
+function dayIndex(s) { return Number(s.slice(8, 10)); }
+function ddmm(s) { return s.slice(8,10) + "/" + s.slice(5,7); }
+function isoDay(d) { return "2026-12-" + String(d).padStart(2, "0"); }
+function inChallenge(s) { return s >= START && s <= END; }
+function setMsg(el, text, err) { el.textContent = text; el.classList.toggle("err", !!err); if (text && !err) setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 4000); }
+function personById(id) { return people.find(p => p.id === id); }
+
+/* ---------- GitHub ---------- */
+const b64dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
+const b64enc = t => { const u = new TextEncoder().encode(t); let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+function headers(auth) {
+  const h = {"Accept": "application/vnd.github+json"};
+  if (auth && token()) h.Authorization = "Bearer " + token();
+  return h;
+}
+async function lerArquivo() {
+  const r = await fetch(`${API}?ref=${CONFIG.branch}&t=${Date.now()}`, {headers: headers(true), cache: "no-store"});
+  if (r.status === 404) return {json: {pessoas: [], corridas: []}, sha: null};
+  if (r.status === 403 || r.status === 429) {
+    const raw = await fetch(`https://raw.githubusercontent.com/${CONFIG.owner}/${CONFIG.repo}/${CONFIG.branch}/${CONFIG.arquivo}?t=${Date.now()}`, {cache: "no-store"});
+    if (!raw.ok) throw new Error("leitura bloqueada");
+    return {json: await raw.json(), sha: null};
+  }
+  if (!r.ok) throw new Error("erro " + r.status);
+  const j = await r.json();
+  return {json: JSON.parse(b64dec(j.content)), sha: j.sha};
+}
+async function gravar(alterar, mensagem) {
+  if (!token()) throw new Error("Cole a chave de acesso na seção \"Acesso para registrar\".");
+  busy = true;
+  try {
+    for (let tent = 0; tent < 4; tent++) {
+      const {json, sha} = await lerArquivo();
+      json.pessoas = json.pessoas || []; json.corridas = json.corridas || [];
+      alterar(json);
+      const body = {message: mensagem, content: b64enc(JSON.stringify(json, null, 1)), branch: CONFIG.branch};
+      if (sha) body.sha = sha;
+      const r = await fetch(API, {method: "PUT", headers: {...headers(true), "Content-Type": "application/json"}, body: JSON.stringify(body)});
+      if (r.ok) { aplicar(json); return; }
+      if (r.status === 409 || r.status === 422) { await new Promise(ok => setTimeout(ok, 400 + Math.random() * 800)); continue; }
+      if (r.status === 401) throw new Error("Chave inválida ou vencida. Peça uma nova ao organizador.");
+      if (r.status === 403 || r.status === 404) throw new Error("Esta chave não tem permissão para gravar neste repositório.");
+      throw new Error("GitHub respondeu erro " + r.status + ".");
+    }
+    throw new Error("Muita gente salvando ao mesmo tempo.");
+  } finally { busy = false; }
+}
+function aplicar(j) {
+  dados = j;
+  people = (j.pessoas || []).filter(p => !p.removido).map(p => ({id: p.id, name: p.nome, color: p.cor, meta: p.meta > 0 ? p.meta : TOTAL}));
+  entries = (j.corridas || []).filter(e => !e.apagado && e.km > 0 && e.data && inChallenge(e.data))
+    .map(e => ({id: e.id, date: e.data, pid: e.pid, km: e.km, ts: e.ts || 0}));
+  store.set("cache500", JSON.stringify(j));
+  $("sync").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
+  render();
+}
+async function carregar() {
+  if (!configured || busy) return;
+  try { const {json} = await lerArquivo(); $("notice").textContent = ""; aplicar(json); }
+  catch (e) { $("notice").textContent = "Não foi possível ler os dados agora. Mostrando os últimos carregados neste aparelho."; }
+}
+
+/* ---------- cálculo ---------- */
+function compute() {
+  const byP = {};
+  for (const p of people) byP[p.id] = {km: 0, runs: 0, day: new Array(NDAYS + 1).fill(0)};
+  let sum = 0;
+  for (const e of entries) {
+    const s = byP[e.pid]; if (!s) continue;
+    s.km += e.km; s.runs++; s.day[dayIndex(e.date)] += e.km; sum += e.km;
+  }
+  const done = (pid, d) => !!byP[pid] && byP[pid].day[d] >= TARGET[d] - TOL;
+  return {byP, sum, done};
+}
+
+/* ---------- desenho ---------- */
+function render() {
+  const {byP, sum, done} = compute();
+  const today = localISO();
+  const before = today < START, after = today > END, inWin = !before && !after;
+  const td = inWin ? dayIndex(today) : before ? 0 : NDAYS + 1;
+
+  // Hero
+  if (inWin) {
+    $("hLbl").textContent = `Hoje, ${ddmm(today)} · dia ${td} de ${NDAYS}`;
+    $("hKm").textContent = TARGET[td]; $("hUnit").textContent = "km";
+    const ok = people.filter(p => done(p.id, td)).map(p => p.name);
+    $("hWho").textContent = !people.length ? "" : ok.length === people.length ? "Todo mundo já cumpriu o de hoje! 🎅"
+      : ok.length ? `Já cumpriram hoje: ${ok.join(", ")}.` : "Ninguém registrou o km de hoje ainda.";
+  } else if (before) {
+    $("hLbl").textContent = "Começa em 01/12"; $("hKm").textContent = TARGET[1]; $("hUnit").textContent = "km no primeiro dia"; $("hWho").textContent = "";
+  } else {
+    $("hLbl").textContent = "Desafio encerrado"; $("hKm").textContent = fkm(sum); $("hUnit").textContent = "km corridos pelo grupo";
+    const all = people.filter(p => [...Array(NDAYS)].every((_, i) => done(p.id, i + 1))).map(p => p.name);
+    $("hWho").textContent = all.length ? `Cumpriram os 24 dias: ${all.join(", ")}. Feliz Natal! 🎄` : "Feliz Natal! 🎄";
+  }
+
+  const remDays = after ? 0 : before ? NDAYS : NDAYS - td + 1;
+  const kmLeft = TARGET.slice(Math.max(1, td)).reduce((a, b) => a + b, 0) * (after ? 0 : 1);
+  $("days").textContent = remDays;
+  $("left").textContent = kmLeft;
+  if (inWin && td < NDAYS) { $("next").textContent = TARGET[td + 1] + " km"; $("nextLbl").textContent = `amanhã, ${ddmm(isoDay(td + 1))}`; }
+  else if (before) { $("next").textContent = TOTAL + " km"; $("nextLbl").textContent = "no desafio todo"; }
+  else { $("next").textContent = "🎄"; $("nextLbl").textContent = inWin ? "último dia!" : "até o ano que vem"; }
+
+  const perfeitos = people.filter(p => [...Array(Math.max(0, Math.min(td, NDAYS)))].every((_, i) => done(p.id, i + 1))).length;
+  $("status").textContent = people.length && !before
+    ? `O grupo já somou ${fmt(sum)} km em dezembro. ${perfeitos} de ${people.length} ${people.length === 1 ? "pessoa está" : "pessoas estão"} com todos os dias em dia.`
+    : "";
+
+  // Metas
+  const gMeta = people.reduce((a, p) => a + p.meta, 0);
+  const expHoje = TARGET.slice(1, Math.min(td, NDAYS) + 1).reduce((a, b) => a + b, 0);
+  $("gSum").textContent = fmt(sum);
+  $("gOf").textContent = `de ${fkm(gMeta)} km · meta do grupo (soma das metas individuais)`;
+  const gScale = Math.max(gMeta, sum, 1);
+  $("gBar").innerHTML = people.map(p => ({p, km: byP[p.id].km})).filter(x => x.km > 0).sort((a, b) => b.km - a.km)
+    .map(x => `<div class="seg" style="width:${x.km / gScale * 100}%;background:${x.p.color}" title="${esc(x.p.name)}: ${fmt(x.km)} km"></div>`).join("")
+    + (inWin && gMeta ? `<span class="tick" style="left:${Math.min(100, expHoje * people.length / gScale * 100)}%" title="Calendário até hoje"></span>` : "");
+  $("gNote").textContent = !people.length ? "" : sum >= gMeta ? "Meta do grupo batida! 🎅"
+    : `Faltam ${fmt(gMeta - sum)} km para o grupo. ${inWin ? `Pelo calendário, até hoje cada um deveria ter ${expHoje} km (traço na barra).` : ""}`;
+  $("goals").innerHTML = people.map(p => {
+    const km = byP[p.id].km, pct = Math.min(100, km / p.meta * 100);
+    return `<li><span class="dot" style="background:${p.color}"></span>${esc(p.name)}<br><b>${fmt(km)}</b> de <b>${fkm(p.meta)} km</b> · ${fmt(pct, 0)}%${km >= p.meta ? " ✓" : ""}
+      <div class="pbar"><i style="width:${pct}%;background:${p.color}"></i></div></li>`;
+  }).join("");
+
+  // Calendário
+  $("cal").innerHTML = TARGET.slice(1).map((km, i) => {
+    const d = i + 1, n = people.filter(p => done(p.id, d)).length;
+    const cls = [d === td ? "today" : d < td ? "past" : "", people.length && n === people.length ? "full" : ""].join(" ");
+    const c = d <= td || n ? `${n}/${people.length} ✓` : "";
+    return `<button class="${cls}" data-day="${d}" aria-label="${ddmm(isoDay(d))}: ${km} km"><span class="d">${ddmm(isoDay(d))}</span><span class="k">${km} km</span><span class="c">${c}</span></button>`;
+  }).join("");
+
+  // Ranking
+  const ranked = people.map(p => {
+    const s = byP[p.id]; let dias = 0;
+    for (let d = 1; d <= NDAYS; d++) if (done(p.id, d)) dias++;
+    return {...p, km: s.km, runs: s.runs, dias};
+  }).sort((a, b) => b.dias - a.dias || b.km - a.km);
+  $("rank").innerHTML = ranked.length ? ranked.map((p, i) => {
+    let strip = "";
+    for (let d = 1; d <= NDAYS; d++) {
+      const ok = done(p.id, d);
+      strip += `<i class="${ok ? "" : d < td ? "miss" : ""}${d === td ? " now" : ""}" ${ok ? `style="background:${p.color}"` : ""} title="${ddmm(isoDay(d))}: ${fmt(byP[p.id].day[d])} de ${TARGET[d]} km"></i>`;
+    }
+    return `<li><span class="pos">${i + 1}</span>
+      <div class="who-r"><strong><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</strong><div class="strip">${strip}</div></div>
+      <div class="kms">${p.dias}/${NDAYS} dias<small>${fmt(p.km)} de ${fkm(p.meta)} km (meta pessoal)</small></div>
+    </li>`;
+  }).join("") : `<p class="empty">Cadastre os participantes lá embaixo para começar.</p>`;
+
+  // Formulário
+  const sel = $("fPerson"), cur = sel.value || store.get("ultimaPessoa");
+  sel.innerHTML = people.length ? people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("") : `<option value="">Cadastre alguém primeiro</option>`;
+  if (people.some(p => p.id === cur)) sel.value = cur;
+  dicaForm();
+
+  const pode = configured && !!token();
+  $("chips").innerHTML = people.map(p => `<li><span class="dot" style="background:${p.color}"></span>${esc(p.name)}
+    ${pode ? `<button class="meta" data-meta="${p.id}" aria-label="Alterar meta de ${esc(p.name)}">🎯 ${fkm(p.meta)} km</button>` : `<span class="meta" style="padding:2px 8px">· ${fkm(p.meta)} km</span>`}
+    ${pode ? `<button aria-label="Remover ${esc(p.name)}" data-rm="${p.id}">×</button>` : ""}</li>`).join("");
+
+  // Histórico
+  const hist = entries.slice().sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts);
+  $("hist").innerHTML = hist.length ? hist.map(e => {
+    const p = personById(e.pid);
+    return `<li><span class="d">${ddmm(e.date)}</span>
+      <span class="n"><span class="dot" style="background:${p ? p.color : "#999"}"></span>${esc(p ? p.name : "Removido")}</span>
+      <span class="k">${fmt(e.km)} km</span>${done(e.pid, dayIndex(e.date)) ? `<span class="ok">✓ dia ${dayIndex(e.date)}</span>` : ""}
+      ${pode ? `<button class="ghost" data-del="${e.id}" aria-label="Apagar registro">Apagar</button>` : ""}</li>`;
+  }).join("") : `<p class="empty">Nenhuma corrida registrada ainda.</p>`;
+
+  $("semChave").hidden = !!token(); $("comChave").hidden = !token();
+  ["fPerson","fDate","fKm","fSave","pName","pAdd"].forEach(id => $(id).disabled = !pode || (id === "fSave" && !people.length));
+}
+
+function dicaForm() {
+  const date = $("fDate").value, pid = $("fPerson").value;
+  if (!date || !inChallenge(date)) { $("fHint").textContent = ""; return; }
+  const d = dayIndex(date), feito = entries.filter(e => e.pid === pid && e.date === date).reduce((a, e) => a + e.km, 0);
+  $("fHint").textContent = `Meta de ${ddmm(date)}: ${TARGET[d]} km` +
+    (feito ? ` · já registrado ${fmt(feito)} km${feito >= TARGET[d] - TOL ? " ✓" : ""}` : "") + ".";
+}
+
+/* ---------- ações ---------- */
+async function addRun() {
+  const msg = $("fMsg"), pid = $("fPerson").value, date = $("fDate").value;
+  const km = Math.round(parseFloat(($("fKm").value || "").replace(",", ".")) * 100) / 100;
+  if (!pid) return setMsg(msg, "Escolha quem correu.", true);
+  if (!date || !inChallenge(date)) return setMsg(msg, "A data precisa estar entre 01/12 e 24/12.", true);
+  if (!(km > 0) || km > 100) return setMsg(msg, "Informe a distância em km (ex.: 5,2).", true);
+  const nome = personById(pid)?.name || "";
+  const btn = $("fSave"); btn.disabled = true; btn.textContent = "Salvando…";
+  try {
+    await gravar(j => j.corridas.push({id: novoId(), data: date, pid, nome, km, ts: Date.now()}), `Corrida: ${nome}, ${fmt(km)} km em ${ddmm(date)}`);
+    store.set("ultimaPessoa", pid); $("fKm").value = "";
+    const {done} = compute();
+    setMsg(msg, `${fmt(km)} km registrados para ${nome}.` + (done(pid, dayIndex(date)) ? ` Dia ${dayIndex(date)} cumprido! 🎄` : ""));
+  } catch (e) { setMsg(msg, "Não salvou. " + e.message, true); }
+  btn.textContent = "Registrar corrida"; render();
+}
+
+async function addPerson() {
+  const msg = $("pMsg"), name = $("pName").value.trim().replace(/\s+/g, " ").slice(0, 40);
+  if (!name) return setMsg(msg, "Digite um nome.", true);
+  if (people.some(p => p.name.toLowerCase() === name.toLowerCase())) return setMsg(msg, "Esse nome já está cadastrado.", true);
+  $("pAdd").disabled = true;
+  try {
+    await gravar(j => {
+      if (j.pessoas.some(p => !p.removido && p.nome.toLowerCase() === name.toLowerCase())) return;
+      const used = new Set(j.pessoas.filter(p => !p.removido).map(p => p.cor));
+      j.pessoas.push({id: novoId(), nome: name, cor: COLORS.find(c => !used.has(c)) || COLORS[j.pessoas.length % COLORS.length], meta: TOTAL, criado: new Date().toISOString()});
+    }, `Participante: ${name}`);
+    $("pName").value = ""; setMsg(msg, `${name} entrou no desafio.`);
+  } catch (e) { setMsg(msg, e.message, true); }
+  render();
+}
+
+async function removePerson(id) {
+  const p = personById(id); if (!p) return;
+  const n = entries.filter(e => e.pid === id).length;
+  if (!confirm(n ? `Remover ${p.name} e tirar do placar as ${n} corridas de dezembro dessa pessoa? (ficam guardadas no histórico)` : `Remover ${p.name}?`)) return;
+  const quando = new Date().toISOString();
+  try {
+    await gravar(j => {
+      j.pessoas.forEach(x => { if (x.id === id) x.removido = quando; });
+      j.corridas.forEach(x => { if (x.pid === id && !x.apagado && inChallenge(x.data)) x.apagado = quando; });
+    }, `Remove participante: ${p.name}`);
+  } catch (e) { setMsg($("pMsg"), e.message, true); }
+}
+
+async function setMeta(id) {
+  const p = personById(id); if (!p) return;
+  const v = prompt(`Meta pessoal de ${p.name} em km (o calendário completo tem ${TOTAL} km):`, String(p.meta).replace(".", ","));
+  if (v === null) return;
+  const meta = Math.round(parseFloat(v.replace(",", ".")) * 10) / 10;
+  if (!(meta > 0) || meta > 2000) return setMsg($("pMsg"), "Informe a meta em km (ex.: 90).", true);
+  try {
+    await gravar(j => j.pessoas.forEach(x => { if (x.id === id) x.meta = meta; }), `Meta: ${p.name}, ${fkm(meta)} km`);
+    setMsg($("pMsg"), `Meta de ${p.name}: ${fkm(meta)} km.`);
+  } catch (e) { setMsg($("pMsg"), e.message, true); }
+}
+
+async function deleteRun(id) {
+  const e = entries.find(x => x.id === id); if (!e) return;
+  const p = personById(e.pid);
+  if (!confirm(`Apagar ${fmt(e.km)} km de ${p ? p.name : "registro"} em ${ddmm(e.date)}?`)) return;
+  try { await gravar(j => j.corridas.forEach(x => { if (x.id === id) x.apagado = new Date().toISOString(); }), `Apaga corrida: ${p ? p.name : ""} ${ddmm(e.date)}`); }
+  catch (err) { alert("Não apagou. " + err.message); }
+}
+
+async function salvarChave() {
+  const msg = $("tMsg"), t = $("tok").value.trim();
+  if (!t) return setMsg(msg, "Cole a chave.", true);
+  try {
+    const r = await fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}`, {headers: {"Accept": "application/vnd.github+json", "Authorization": "Bearer " + t}});
+    if (!r.ok) throw new Error();
+    const j = await r.json();
+    if (j.permissions && !j.permissions.push) return setMsg(msg, "Essa chave só permite leitura. Peça ao organizador a chave com permissão de gravação.", true);
+    store.set("gh_token500", t); $("tok").value = ""; setMsg(msg, "Chave salva. Agora você pode registrar."); render(); carregar();
+  } catch (e) { setMsg(msg, "Chave não reconhecida para este repositório.", true); }
+}
+
+function baixarCSV() {
+  const linhas = [["data","dia_do_desafio","meta_km","participante","km","situacao","registrado_em"]];
+  const nomes = Object.fromEntries((dados.pessoas || []).map(p => [p.id, p.nome]));
+  (dados.corridas || []).filter(c => c.data && inChallenge(c.data))
+    .sort((a, b) => a.data.localeCompare(b.data) || (a.ts||0) - (b.ts||0)).forEach(c =>
+    linhas.push([ddmm(c.data) + "/2026", dayIndex(c.data), TARGET[dayIndex(c.data)], nomes[c.pid] || c.nome || "", String(c.km).replace(".", ","), c.apagado ? "apagado" : "valido", c.ts ? new Date(c.ts).toLocaleString("pt-BR") : ""]));
+  const csv = "﻿" + linhas.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  a.download = "desafio-natal-2026.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+$("fSave").onclick = addRun;
+$("fKm").addEventListener("keydown", e => { if (e.key === "Enter") addRun(); });
+$("fDate").addEventListener("change", dicaForm);
+$("fPerson").addEventListener("change", dicaForm);
+$("pAdd").onclick = addPerson;
+$("pName").addEventListener("keydown", e => { if (e.key === "Enter") addPerson(); });
+$("tokOk").onclick = salvarChave;
+$("tok").addEventListener("keydown", e => { if (e.key === "Enter") salvarChave(); });
+$("tokSair").onclick = () => { if (confirm("Esquecer a chave neste aparelho?")) { store.del("gh_token500"); render(); } };
+$("csv").onclick = baixarCSV;
+document.addEventListener("click", e => {
+  const day = e.target.closest("[data-day]");
+  if (day) {
+    $("fDate").value = isoDay(Number(day.dataset.day)); dicaForm();
+    $("fDate").scrollIntoView({behavior: "smooth", block: "center"});
+    if (!$("fKm").disabled) $("fKm").focus({preventScroll: true});
+    return;
+  }
+  const m = e.target.closest("[data-meta]"); if (m) return setMeta(m.dataset.meta);
+  const t = e.target.closest("[data-rm],[data-del]"); if (!t) return;
+  if (t.dataset.rm) removePerson(t.dataset.rm); else deleteRun(t.dataset.del);
+});
+
+/* ---------- início ---------- */
+$("fDate").value = clampDate(localISO());
+try { const c = JSON.parse(store.get("cache500") || "null"); if (c) { aplicar(c); $("sync").textContent = "Carregando…"; } } catch (e) {}
+render();
+if (!configured) {
+  $("notice").textContent = "Publique esta página no GitHub Pages (ou preencha owner e repo no CONFIG) para ela ler e gravar os dados.";
+} else {
+  carregar();
+  setInterval(carregar, token() ? 60000 : 150000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) carregar(); });
+}
+</script>
+</body>
+</html>
